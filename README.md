@@ -24,7 +24,7 @@ pip install gspread-formatting
 ```
 
 
-## Usage
+## Usage TLDR
 
 ```python
 autoupdate(
@@ -42,13 +42,13 @@ autoupdate(
 | `folderpath` | Folder path where hdf5 files are stored |
 | `attributes_filepath` | CSV defining metadata fields |
 | `sheet_url` | Google Sheet URL |
-| `credentials_filepath` | File path to service account JSON file |
+| `credentials_filepath` | File path to service account JSON file [Link Text](#sample-section)|
 | `refresh_time` | Time (seconds) between checks (default: 10 s) |
 | `verbose` | if True, prints runtime information |
 
 ---
 
-# step-by-step
+# Usage (detailed)
 
 The autoupdate() function will check `folderpath` for new scans (files) 
 every `refresh_time` seconds.
@@ -58,7 +58,8 @@ every `refresh_time` seconds.
 > support/filename2scan() must be able to return a int (scan number)
 > from the filename. This function expects a filename like, `prefix-1234.nxs` 
 > where 1234 is the scan number. This function must be adapted if
-
+<!-- [!IMPORTANT]
+[!NOTE] -->
 
 The autoupdate() function expectes that the spreadsheet have three sheets:
 1) Instructions
@@ -122,44 +123,40 @@ See eample file down below:
 ## Tips on how to setup a new Google service account (2026)
 Reference: https://www.youtube.com/watch?v=zCEJurLGFRk
 
-    1) Create a new GOOGLE CLOUD PROJECT
-    Go to Google Cloud Console https://cloud.google.com/ and click on "Console" on 
-    the top left corner (make sure to be logged in with a google account)
-    Type in the search bar "new project" and click on "Create a project"
-    We can call this new project "ScanMetadataSync" or whatever. 
-    Set as "No organisation" or whatever.
-    Click on create. 
-    After the project is created, click on the project picker and select the project. 
+1. Create a new GOOGLE CLOUD PROJECT
+    - Go to Google Cloud Console https://cloud.google.com/ and click on "Console" on the top left corner (make sure to be logged in with a google account)
+    - Type in the search bar "new project" and click on "Create a project"
+    - Call this new project "ScanMetadataSync" or whatever.
+    - Set as "No organisation" or whatever.
+    - Click on create. 
+    - After the project is created, click on the project picker and select the project. 
 
-    2) Enable APIs and Services
-    Go to menu -> APIs and services -> Enable APIs and services
-    Click on "+ Enable APIs and services"
-    On the search bar look for "Sheets" and select "Google Sheets API"
-    Click on "Enable"
+2. Enable APIs and Services
+    - Go to menu -> APIs and services -> Enable APIs and services
+    - Click on "+ Enable APIs and services"
+    - On the search bar look for "Sheets" and select "Google Sheets API"
+    - Click on "Enable"
 
-    3) Generate a service account
-    After Enabling the API, the Google Sheets API page will give you the
-    option to see the Credentials and to create new credentials. Click on 
-    "Create credentials"
-    The "Select an API" field should be: "Google Sheets API"
-    The "What data will you be accessing?" should be "Application data"
-    Click on "Next"
-    Type a "Service account name", which can be "python-api" or whatever.
-    Click on "Create and continue"
-    Select the role as "Editor" and click on "Continue"
-    Finally, click on "Done"
+3. Generate a service account
+    - After Enabling the API, the Google Sheets API page will give you the option to see the Credentials and to create new credentials. 
+    - Click on "Create credentials"
+    - The "Select an API" field should be: "Google Sheets API"
+    - The "What data will you be accessing?" should be "Application data"
+    - Click on "Next"
+    - Type a "Service account name", which can be "python-api" or whatever.
+    - Click on "Create and continue"
+    - Select the role as "Editor" and click on "Continue"
+    - Finally, click on "Done"
 
-    4) Copy the service account email
-    Go to "Credentials" on the Google Sheets API page 
-    and copy the email associated with the service account name. In this case
-    python-api@scanmetadatasync.iam.gserviceaccount.com
-    This will be used later.
+4. Copy the service account email
+    - Go to "Credentials" on the Google Sheets API page 
+    - Copy the email associated with the service account name, eg. python-api@scanmetadatasync.iam.gserviceaccount.com
 
-    5) Download the credentials
-    Still on the "Credentials" tab of the Google Sheets API page 
-    Click on the "python-api" email account and go to "Keys"
-    Click on "Add key" -> "Create new key" and select JSON and click on "Create"
-    Download the JSON file.
+5. Download the credentials
+    - Still on the "Credentials" tab of the Google Sheets API page 
+    - Click on the "python-api" email account and go to "Keys"
+    - Click on "Add key" -> "Create new key" and select JSON and click on "Create"
+    - Download the JSON file.
 
 
 
