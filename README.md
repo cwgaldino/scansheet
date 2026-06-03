@@ -8,7 +8,8 @@ by Carlos Galdino
 Version 2026-05-18
 ```
 
-Automatically updates a **Google Spreadsheet** with scan metadata extracted from experimental data files.
+Python script that automatically updates a **Google Spreadsheet** with scan 
+metadata extracted from experimental data files.
 
 ---
 
@@ -33,13 +34,29 @@ pip install gspread-formatting
 ```
 
 
+## Usage
 
-===============================================================================
-=========================== REQUIRED PYTHON PACKAGES ==========================
-===============================================================================
-pip install h5py numpy
-pip install --upgrade google-api-python-client google-auth-httplib2 google-auth-oauthlib gspread
-pip install gspread-formatting
+```python
+autoupdate(
+    folderpath="path/to/data",
+    attributes_filepath="attributes.csv",
+    sheet_url="https://docs.google.com/...",
+    credentials_filepath="credentials.json",
+    refresh_time=10,
+    verbose=True
+)
+```
+
+| Argument | Description |
+|--------|------------|
+| `folderpath` | Path where scan data is stored |
+| `attributes_filepath` | CSV defining metadata fields |
+| `sheet_url` | Google Sheet URL |
+| `credentials_filepath` | Path to service account JSON file |
+| `refresh_time` | Time (seconds) between checks (default: 10) |
+| `verbose` | Print runtime information |
+
+---
 
 ===============================================================================
 ============================== REQUIRED ARGUMENTS =============================
@@ -248,9 +265,31 @@ Reference: https://www.youtube.com/watch?v=zCEJurLGFRk
 
 
 
+---
 
+## License
 
+MIT License
 
+Copyright (c) 2026 galdino
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 
 
