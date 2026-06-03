@@ -1,11 +1,38 @@
+```
                                __              __ 
    ______________ _____  _____/ /_  ___  ___  / /_
   / ___/ ___/ __ `/ __ \/ ___/ __ \/ _ \/ _ \/ __/
  (__  ) /__/ /_/ / / / (__  ) / / /  __/  __/ /_  
-/____/\___/\__,_/_/ /_/____/_/ /_/\___/\___/\__/by Carlos Galdino
-Version 20260518
+/____/\___/\__,_/_/ /_/____/_/ /_/\___/\___/\__/
+by Carlos Galdino
+Version 2026-05-18
+```
 
-Automatically update Google spreadsheet with scan metadata from experiments.
+Automatically updates a **Google Spreadsheet** with scan metadata extracted from experimental data files.
+
+---
+
+## Features
+
+- Monitors a folder for new scan files
+- Reads metadata from HDF5 files
+- Automatically updates a Google Sheet
+- Customizable metadata definitions via CSV
+
+
+---
+
+## Installation
+
+Install the required dependencies:
+
+```bash
+pip install h5py numpy
+pip install --upgrade google-api-python-client google-auth-httplib2 google-auth-oauthlib gspread
+pip install gspread-formatting
+```
+
+
 
 ===============================================================================
 =========================== REQUIRED PYTHON PACKAGES ==========================
