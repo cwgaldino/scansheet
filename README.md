@@ -15,9 +15,7 @@ metadata extracted from experimental data files.
 
 ---
 
-## Installation
-
-Install the required dependencies:
+## Required dependencies
 
 ```bash
 pip install h5py numpy
@@ -55,8 +53,7 @@ autoupdate(
 The autoupdate() function will check `folderpath` for new scans (files) 
 every `refresh_time` seconds.
 
-[!WARNING]
-hdf5 filenames must contain the scan number. The function 
+[!WARNING] hdf5 filenames must contain the scan number. The function 
 support/filename2scan() must be able to return a int (scan number)
 from the filename. This function expects a filename like, `prefix-1234.nxs` 
 where 1234 is the scan number. This function must be adapted if
