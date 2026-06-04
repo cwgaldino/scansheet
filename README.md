@@ -1,16 +1,17 @@
 # scansheet
 
-Python script that automatically updates a **Google Spreadsheet** with scan 
-metadata extracted from experimental data files.
+Python tool that automatically updates a **Google Spreadsheet** with scan metadata extracted from experimental HDF5/Nexus data files.
 
 ---
 
 ## Features
 
 - Monitors a folder for new scan files
-- Reads metadata from HDF5 files
+- Extracts metadata from HDF5/Nexus files
 - Automatically updates a Google Sheet
-- Customizable metadata definitions via CSV
+- Fully configurable metadata via CSV
+- Resumes automatically (no duplicate scans)
+- Extensible processing system
 
 
 ---
@@ -24,127 +25,211 @@ pip install gspread-formatting
 ```
 
 
-## Usage TLDR
+## Quick Start
 
 ```python
+from scansheet import autoupdate
+
 autoupdate(
-    folderpath="<path/to/hdf5/datafiles>",
-    default="attributes.csv",
-    sheet_url='https://docs.google.com/spreadsheets/d/1IAwG-fake-url-nA2vE/edit?gid=0#gid=0',
+    folderpath="path/to/hdf5/datafiles",
+    sheet_url="https://docs.google.com/spreadsheets/d/1IAwG-fake-url-nA2vE/edit?gid=0#gid=0",
     credentials="credentials.json",
+    default="attributes.csv",
     refresh_time=10,
     verbose=True
 )
 ```
 
 | Argument | Description |
-|--------|------------|
-| `folderpath` | Folder path where hdf5 files are stored |
-| `default` | CSV defining metadata fields |
+|----------|-------------|
+| `folderpath` | Path to folder containing hdf5 files |
 | `sheet_url` | Google Sheet URL |
-| `credentials_filepath` | File path to service account JSON file [Link Text](#sample-section)|
-| `refresh_time` | Time (seconds) between checks (default: 10 s) |
-| `verbose` | if True, prints runtime information |
+| `credentials` | Path to service account JSON file |
+| `default` | Path to CSV defining metadata attributes |
+| `refresh_time` | Time in seconds between checks (default: 10) |
+| `verbose` | If `True`, prints runtime information |
+
 
 ---
 
-# Usage (detailed)
 
-1. Make sure you have an active **Google service account**, the email address 
-of the service account (this is not a personal email. The service account email
-it represents your application or script. You must share your Google Sheet 
-with this email address). You also need the credentials of this service aacount
-in a json file. [See below](#tips-on-how-to-setup-a-new-google-service-account-2026)
+# Usage and comments
 
-2. Create a new empty Google sheet and share it with the service account email.
+1. Make sure you have an active **Google service account**.  
+   You will need:
+   - The **service account email address**  
+   - The **JSON credentials file**
 
-3. Start a python console and run the `autoupdate()` function. Make sure to have 
-all the dependencies installed. The autoupdate requires the 
+   The service account email is **not a personal email** — it represents your application or script.  You must share your Google Sheet with this email address. [See below some tips on how to setup a service account](#tips-on-how-to-setup-a-new-google-service-account-2026)
 
-    - The autoupdate() function will check `folderpath` for new scans (files) 
-every `refresh_time` seconds.
+---
 
-When runing autoupdate on an empty sheet, it will create a tab called `attributes`.
-This tab is created based on a csv file. Alternatively, you can create the `attributes` 
-tab manually and fill it with the metadata you want to get from the hdf5 files. 
-The csv file must be comma separated and it accepts empty lines and comment lines
-which must be flaged with a starting `#`. The first line of the csv file must be
-a header with the following entries: `Name`, `Processing`, `Address`. See the 
-[example/default.csv](example/default.csv) for an example.
+2. Create a new empty Google Sheet and share it with the service account email.
+
+---
+
+3. Start a Python session and run the `autoupdate()` function. See [Quick start](#quick-start) and [examples](examples/). Make sure all dependencies are installed.
+
+---
+
+### attributes tab
+
+When running `autoupdate()` on an empty sheet, it will create a tab called `attributes`. 
+This tab is generated from a CSV file. Use the `default` argument to specify the path to this file. 
+This CSV is only used when the `attributes` tab needs to be created from scratch. 
+
+Alternatively, you can manually create the `attributes` tab and define which metadata should be extracted from the HDF5 files. 
+
+The `attributes` tab must contain a header with the following entries: `Name`, `Processing`, `Address`.
+
+- `Name` defines the name that will appear as a column header in the `scanlist` sheet. It can contain spaces.
+- `Processing` defines how the metadata is interpreted and processed after being read from the HDF5 file (e.g. `string`, `int`, `float`, `round2`).
+- `Address` defines the path to the metadata entry within the HDF5/Nexus file.
 
 > [!NOTE]
-> Names of metadata entris must be unique. Otherwise, only the last one 
-> defined is going to be used.
-
-> [!WARNING] 
-> hdf5 filenames must contain the scan number. The function 
-> support/filename2scan() must be able to return an integer (scan number)
-> from the filename. Currently, filename2scan() expects the filenames to be like, `prefix-1234.nxs` 
-> where 1234 is the scan number. This function must be adapted to the 
-<!-- [!IMPORTANT]
-[!NOTE] -->
-
-The autoupdate() function expectes that the spreadsheet have three sheets:
-1) Instructions
-2) Attributes
-3) Scanlist
-If autoupdate() does not find these sheet, it creates them.
-
-If the sheet "scanlist" already exists, autoupdate() expects that the first
-row is a header with names defined in the "attributes" tab. The function also 
-expects that the first column is named "scan" or "Scan". If "scanlist" does not
-follow this format, autoupdate() will raise an error. In this case, it is 
-better to delete "scanlist" and let autoupdate() create a new one and populate 
-it from scratch.
- 
-The names in the header must match exactly with the names in the "attributes"
-tab.
-
-Columns and rows can be added, reorganized, and deleted. However, the column 
-named "scan" (or "Scan") cannot be deleted and must be the first column.
-
-The autoupdate() function modifies the rows below the last written row (row 
-with data from a scan). Therefore, annotations done mannually "below" the last
-row with scan data may eventually be overwritten by the script. It is 
-recomended that annotations are done in rows that are above the last scan.
+> Each row defines a metadata field to be extracted. Names must be unique; 
+> otherwise, only the last occurrence will be used.
+``
 
 
+### default attributes csv file
 
-## DEFAULT ATTRIBUTES FILE 
-The default attributes file must be saved in a csv format. 
+- Must be comma-separated
+- Can include empty lines
+- Can include comments starting with `#`
+- The first line must be the header: `Name`, `Processing`, `Address`
+- See [example/default.csv](example/default.csv) for a reference.
 
-The csv file must be comma separated.
+### Processing types
 
-The first line must be a header. The header must contain the entries
-"Name", "Processing", "Alignment", "Width", and "Address".
+The processing types are defined in the [support.py](support.py). They determine how metadata values are interpreted. 
 
-The column "Processing" dictates the type of processing
-the metadata will receive, the options are:
+For example:
+- `int`: converts to integer (`int(f[address][()])`)
+- `float`: converts to float
+- `round2`: rounds to 2 decimal places
 
-raw:      no processing at all 
-string:   get metadata as string
-integer:  get metadata as integer
-float:    get metadata as floating number
-round<n>: get metadata as floating number and round to <n> decimal points
-datetime: get metadata as datetime object and transforms it into a string
-bool:     get metadata as True or False
+Please, refer to the variable `PROCESSORS` in [support.py](support.py) for all
+avaible proessing types. This should be very flexible and can be addapted to 
+different needs.
 
-These processing types can be modified in the function load_attrs(). New
-Processing types can also be added. 
 
-Under each processing type, one can define a metadata to be imported by 
-defining a name for this entry and giving its address inside the nexus files.
+---
 
-The column "Name" will be used to define the header of the spreadsheet.
+### scanlist tab
 
-Names must be unique.
+If the `scanlist` tab does not exist, it will also be created automatically.  
+The header will contain all entries from the `Name` column in the `attributes` tab.
 
-See eample file down below:
+The `autoupdate()` function checks `folderpath` for new scan files every
+`refresh_time` seconds.
+
+> [!WARNING]
+> HDF5 filenames must contain a scan number.
+>  
+> The function `filename2scan()` must be able to extract an integer from the filename.
+>  
+> By default, filenames are expected to follow:
+> ```
+> prefix-1234.nxs
+> ```
+> where `1234` is the scan number.  
+> You may need to adapt this function for your needs.
+
+If the `scanlist` sheet already exists:
+
+- The first row must be a header matching the `attributes` tab
+- A column named **`Scan`** (capital `S`) must exist
+
+If these conditions are not met, the script will raise an error.
+
+Recommended: when in doubt, delete the the `scanlist` tab and let the script recreate it.
+
+---
+
+The header names (attribute names) must match exactly the names in the `attributes` tab.
+
+You may:
+- Add, remove, or reorder columns and rows
+
+You must not:
+- Delete the `Scan` column, otherwise the script will raise an error.
+
+> [!IMPORTANT]
+> The script only modifies rows below the last recorded scan.  
+> Existing data above this point is always preserved.
+
+### Updating behaviour
+
+When new scan files are found in folderpath, it reads the new hdf5 files and get the value of all entries defined in the `attributes` tab and populates the `scanlist` tab.
+
+--- 
+
+If new entries are added to the `attributes` tab:
+
+- New columns are appended to `scanlist`
+- Data is populated retroactively
+
+> [!WARNING]
+> Adding new attributes may overwrite annotations placed after the last column.
+
+---
+
+The script can be stopped and restarted at any time. It will automatically resume from where it left off by reading the spreadsheet and identifying the last processed scan.
+
+
+## Customisation and Configuration
+
+The behaviour of the script can be adapted to different setups.  
+The following components are the most likely to require modification for specific applications:
+
+- Modify the function `filename2scan()` to match your file naming convention and correctly extract scan numbers.
+
+- Adjust the `PROCESSORS` dictionary in [`support.py`](support.py) to control how metadata values are processed (e.g. adding new types or modifying existing ones).
+
+- Update the initial definitions at the beginning of the `autoupdate()` function to match your needs, such as file extension and spreadsheet formatting:
+
+```python
+extension = '.nxs'
+header_color      = list(convert_hex_to_colors_dict('#999999').values())
+alternating_color = list(convert_hex_to_colors_dict('#AFE1AF').values())
+```
+
+
+
+
+## Known Errors and Limitations
+
+> [!WARNING]
+> The following issues may occur during normal operation.
+
+### Google API errors
+
+- The Google Sheets API may occasionally return errors such as:
+
+```
+APIError: APIError: [503]: The service is currently unavailable.
+```
+
+- These errors are temporary and caused by Google server-side issues.
+- Recommendation: Restart the script or retry after a short delay. 
+
+
+## Future Improvements
+
+- Implement automatic retry logic to handle transient Google API errors (e.g. 503 responses).
+- Improve verbosity control by updating existing entries instead of creating new lines.
+
 
 
 
 ## Tips on how to setup a new Google service account (2026)
 Reference: https://www.youtube.com/watch?v=zCEJurLGFRk
+
+> [!WARNING]
+> This guide is provided for reference only and may become outdated.  
+> Always follow the latest official instructions from Google.
+
 
 1. Create a new GOOGLE CLOUD PROJECT
     - Go to Google Cloud Console https://cloud.google.com/ and click on "Console" on the top left corner (make sure to be logged in with a google account)

@@ -1,0 +1,32 @@
+Name        ,Processing,Address
+Scan        ,int       ,entry/diamond_scan/entry_identifier
+
+Script name ,string    ,entry/current_script_name
+Command     ,string    ,entry/diamond_scan/scan_command
+User FEDID  ,string    ,entry/user01/facility_user_id
+Username    ,string    ,entry/user01/name
+Beamline    ,string    ,entry/instrument/beamline
+Pol         ,string    ,entry/instrument/id/polarisation
+
+Sample x    ,float     ,entry/instrument/manipulator/x
+Sample y    ,float     ,entry/instrument/manipulator/y
+Sample z    ,float     ,entry/instrument/manipulator/z
+specgamma   ,float     ,entry/instrument/spectrometer/specgamma
+spech       ,float     ,entry/instrument/spectrometer/spech
+i0          ,float     ,entry/m4c1/m4c1
+i0 gain     ,float     ,entry/m4c1_gain/gain
+
+E           ,round2    ,entry/sample/beam/incident_energy
+Exit slit   ,round2    ,entry/instrument/s5/v1_gap
+
+T           ,round2    ,entry/instrument/lakeshore336/sample
+T setpoint  ,round2    ,entry/instrument/lakeshore336/demand
+
+tth         ,round2    ,entry/instrument/spectrometer/armtth
+chi         ,round2    ,entry/instrument/manipulator/chi
+phi         ,round2    ,entry/instrument/manipulator/phi
+th          ,round2    ,entry/instrument/manipulator/th
+
+Start time  ,datetime  ,entry/start_time
+End time    ,datetime  ,entry/end_time
+Finished    ,bool      ,entry/diamond_scan/scan_finished
