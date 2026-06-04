@@ -40,7 +40,7 @@ autoupdate(
 | Argument | Description |
 |--------|------------|
 | `folderpath` | Folder path where hdf5 files are stored |
-| `attributes_filepath` | CSV defining metadata fields |
+| `default` | CSV defining metadata fields |
 | `sheet_url` | Google Sheet URL |
 | `credentials_filepath` | File path to service account JSON file [Link Text](#sample-section)|
 | `refresh_time` | Time (seconds) between checks (default: 10 s) |
@@ -50,18 +50,31 @@ autoupdate(
 
 # Usage (detailed)
 
-1) Make sure you have an active **Google service account**, the email address 
+1. Make sure you have an active **Google service account**, the email address 
 of the service account (this is not a personal email. The service account email
 it represents your application or script. You must share your Google Sheet 
 with this email address). You also need the credentials of this service aacount
 in a json file. [See below](#tips-on-how-to-setup-a-new-google-service-account-2026)
 
-2) create a new empty Google sheet and share it with the service account email.
+2. Create a new empty Google sheet and share it with the service account email.
 
-3) 
+3. Start a python console and run the `autoupdate()` function. Make sure to have 
+all the dependencies installed. The autoupdate requires the 
 
-The autoupdate() function will check `folderpath` for new scans (files) 
+    - The autoupdate() function will check `folderpath` for new scans (files) 
 every `refresh_time` seconds.
+
+When runing autoupdate on an empty sheet, it will create a tab called `attributes`.
+This tab is created based on a csv file. Alternatively, you can create the `attributes` 
+tab manually and fill it with the metadata you want to get from the hdf5 files. 
+The csv file must be comma separated and it accepts empty lines and comment lines
+which must be flaged with a starting `#`. The first line of the csv file must be
+a header with the following entries: `Name`, `Processing`, `Address`. See the 
+[example/default.csv](example/default.csv) for an example.
+
+> [!NOTE]
+> Names of metadata entris must be unique. Otherwise, only the last one 
+> defined is going to be used.
 
 > [!WARNING] 
 > hdf5 filenames must contain the scan number. The function 
