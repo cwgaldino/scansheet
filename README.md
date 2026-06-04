@@ -50,14 +50,24 @@ autoupdate(
 
 # Usage (detailed)
 
+1) Make sure you have an active **Google service account**, the email address 
+of the service account (this is not a personal email. The service account email
+it represents your application or script. You must share your Google Sheet 
+with this email address). You also need the credentials of this service aacount
+in a json file. [See below](#tips-on-how-to-setup-a-new-google-service-account-2026)
+
+2) create a new empty Google sheet and share it with the service account email.
+
+3) 
+
 The autoupdate() function will check `folderpath` for new scans (files) 
 every `refresh_time` seconds.
 
 > [!WARNING] 
 > hdf5 filenames must contain the scan number. The function 
-> support/filename2scan() must be able to return a int (scan number)
-> from the filename. This function expects a filename like, `prefix-1234.nxs` 
-> where 1234 is the scan number. This function must be adapted if
+> support/filename2scan() must be able to return an integer (scan number)
+> from the filename. Currently, filename2scan() expects the filenames to be like, `prefix-1234.nxs` 
+> where 1234 is the scan number. This function must be adapted to the 
 <!-- [!IMPORTANT]
 [!NOTE] -->
 
