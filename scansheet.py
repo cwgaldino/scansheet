@@ -343,7 +343,8 @@ def autoupdate(folderpath, sheet_url, credentials, default=None, refresh_time=10
                         last_scan_from_sheets    = max(scan_numbers_from_sheets) if scan_numbers_from_sheets else 0
                     except Exception as e:
                         if verbose: print(e)
-                        if verbose: print("Error updating google sheet. Retrying in a few seconds...")
+                        if verbose: print("Error updating google sheet. Retrying in 10 seconds...")
+                        time.sleep(10)
                         if verbose: print("Watching for new scans...")
                 # update the tab color to green to indicate that the sheet is ready
                 _ = ws.update_tab_color("#04FF00")
