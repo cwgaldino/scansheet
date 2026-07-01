@@ -9,7 +9,9 @@ import csv
 import re
 import os
 
-
+# %% ===================================================================== %% #
+# %% ========================= PROCESSORS types ========================== %% #
+# %% ===================================================================== %% #
 PROCESSORS = {
     'raw':       lambda x: x,
     'string':    lambda x: x.decode("utf-8"),
@@ -27,6 +29,9 @@ PROCESSORS = {
     'list_bool': lambda x: str([bool(_ == 1) for _ in x]),
 }
 
+# %% ===================================================================== %% #
+# %% ========================= operating system ========================== %% #
+# %% ===================================================================== %% #
 def operating_system():
     """Return string with name of operating system (windows, linux, or mac)."""
     system = platform.system().lower()
@@ -45,6 +50,9 @@ is_windows = operating_system() == 'windows'
 is_linux   = operating_system() == 'linux'
 is_mac     = operating_system() == 'mac'
 
+# %% ===================================================================== %% #
+# %% ========================= scansheet support ========================= %% #
+# %% ===================================================================== %% #
 def load_attrs(filepath, attrsdict, verbose=False):
     """Open a hdf5 file and read metadata.
     
@@ -206,3 +214,122 @@ def filename2scan(filename):
         int: scan number
     """
     return int(filename.split('-')[1].split('.')[0])
+
+# %% ===================================================================== %% #
+# %% ========================== watcher support ========================== %% #
+# %% ===================================================================== %% #
+from IPython.display import Audio, display
+import numpy as np
+import websockets
+import asyncio
+import json
+async def get_current_pv_value(pv_name: str) -> any:
+    """Connects to Diamond's PVWS, fetches the current value of a PV, and returns it."""
+    uri = "wss://pvws-public.diamond.ac.uk/pvws/pv"
+    
+    async with websockets.connect(uri) as websocket:
+        # 1. Send subscription payload
+        subscription_message = {
+            "type": "subscribe",
+            "pvs": [pv_name]
+        }
+        await websocket.send(json.dumps(subscription_message))
+        
+        # 2. Read incoming frames until we extract the actual value
+        async for message in websocket:
+            data = json.loads(message)
+            
+            # Filter for the target PV and ensure a 'value' key is present
+            if data.get("pv") == pv_name and "value" in data:
+                return data["value"]
+            
+async def get_ring_current():
+    """Fetches Diamond's Storage Ring current."""
+    TARGET_PV = "SR-DI-DCCT-01:SIGNAL" 
+    value = await get_current_pv_value(TARGET_PV)
+    return round(float(value), 2) if value is not None else None
+
+def get_last_scan_from_directory(folderpath, extension='.nxs'):
+    """Scans a filesystem directory and returns the highest scan number found.
+
+    This function looks up all files matching the given extension in the target
+    folder, extracts their structural scan IDs using `filename2scan`, and identifies
+    the newest/highest value. It returns 0 if the directory is empty or contains no
+    matching files.
+
+    Args:
+        folderpath (str or Path): The path to the experiment data directory.
+        extension (str): The target file extension format. Defaults to '.nxs'.
+
+    Returns:
+        int: The highest numerical scan identifier found, or 0 if no files match.
+    """
+    fl = filelist(folderpath, string=f'*{extension}')
+    scan_numbers_from_directory = np.sort([filename2scan(_.name) for _ in fl])
+    if len(scan_numbers_from_directory) == 0:
+        last_scan_from_directory = 0
+    else:
+        last_scan_from_directory = max(scan_numbers_from_directory)
+    return last_scan_from_directory
+
+def get_last_scan_from_spreadsheet(ws, scan_column=1):
+    """Extracts the highest scan integer recorded in a target Google Spreadsheet column.
+
+    This function reads all raw row string text from the specified column, filters out 
+    non-numeric cells (such as text headers or empty blank fields) using a string digit 
+    validation check, and calculates the maximum integer value present.
+
+    Args:
+        ws (gspread.Worksheet): The active worksheet instance connected via the Google API.
+        scan_column (int): The index of the column to extract data from (1-indexed).
+            Defaults to 1.
+
+    Returns:
+        int: The maximum scan number entry currently written in the column.
+    """
+    return max([int(_) for _ in ws.col_values(scan_column) if _.strip().isdigit()])
+
+def trigger_browser_alarm(duration_seconds=3, frequency_hz=880, pulse_rate_hz=0):   
+    """Generates an oscillating, pulsating alarm signal and plays it instantly in the browser.
+
+    This function creates an audio clip mathematically and forces the client-side
+    web browser to autoplay it. It is ideal for triggering audible alerts from 
+    headless or remote Jupyter notebooks without requiring local audio hardware 
+    on the server.
+    
+    This function modifies a pure sine wave with an on/off gating frequency to simulate
+    a classic digital alarm clock pattern (e.g., "beep-beep-beep").
+    
+    Args:
+        duration_seconds (int or float): The total length of the alarm sound in seconds. 
+            Defaults to 3.
+        frequency_hz (int): The pitch of the alert tone in Hz. 
+            Defaults to 880 (A5 note, a piercing alert pitch).
+        pulse_rate_hz (int or float): How many times the alarm beeps per second.
+            Defaults to 4 (four fast beeps per second).
+            
+    Returns:
+        None
+
+    Note:
+        Your web browser must have "Autoplay" permissions enabled for the 
+        Jupyter server URL, or the sound may be blocked by security settings.
+    """
+    framerate = 44100 # The sampling rate of the audio data in Hz. Defaults to 44100 (CD quality).
+    t = np.linspace(0, duration_seconds, int(framerate * duration_seconds))
+    
+    # 1. Base tone generator
+    base_tone = np.sin(2 * np.pi * frequency_hz * t)
+    
+    # 2. Pulsating Modulator (Square wave switching between 0 and 1)
+    # np.sign of a sine wave creates a perfect square wave wrapper
+    modulator = np.sign(np.sin(2 * np.pi * pulse_rate_hz * t))
+    
+    # Convert the -1 values to 0 so the volume toggles cleanly between Mute (0) and Full (1)
+    modulator = np.where(modulator < 0, 0, 1)
+    
+    # 3. Combine them to gate the audio data
+    audio_data = base_tone * modulator
+    
+    display(Audio(audio_data, rate=framerate, autoplay=True))
+    return
