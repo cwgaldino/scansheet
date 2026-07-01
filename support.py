@@ -218,11 +218,13 @@ def filename2scan(filename):
 # %% ===================================================================== %% #
 # %% ========================== watcher support ========================== %% #
 # %% ===================================================================== %% #
-from IPython.display import Audio, display
-import numpy as np
-import websockets
-import asyncio
-import json
+try:
+    from IPython.display import Audio, display
+    import numpy as np
+    import websockets
+    import json
+except:
+    pass
 async def get_current_pv_value(pv_name: str) -> any:
     """Connects to Diamond's PVWS, fetches the current value of a PV, and returns it."""
     uri = "wss://pvws-public.diamond.ac.uk/pvws/pv"
