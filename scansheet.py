@@ -349,14 +349,14 @@ def autoupdate(folderpath, sheet_url, credentials, default=None, refresh_time=10
                 # update the tab color to green to indicate that the sheet is ready
                 _ = ws.update_tab_color("#04FF00")
         except gspread.exceptions.APIError as e:
-            _ = ws.update_tab_color("#000000")
+            # _ = ws.update_tab_color("#000000")
             if verbose:
                 print(f"Google API error: {e}")
                 print("Retrying in 30 seconds...")
             time.sleep(30)
             continue
         except Exception as e:
-            _ = ws.update_tab_color("#000000")
+            # _ = ws.update_tab_color("#000000")
             if verbose:
                 print(f"Unexpected error: {e}")
                 print("Retrying in 30 seconds...")
